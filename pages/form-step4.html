@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Paso 4: Información de Salud | E-Ticket</title>
+    <link rel="stylesheet" href="../css/styles.css">
+    <style>
+        .form-container {
+            max-width: 800px;
+            margin: 2rem auto;
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .progress-bar {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 3rem;
+            position: relative;
+        }
+
+        .progress-bar::before {
+            content: '';
+            position: absolute;
+            top: 20px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--border-gray);
+            z-index: 0;
+        }
+
+        .progress-step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            position: relative;
+            z-index: 1;
+            flex: 1;
+        }
+
+        .step-circle {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: white;
+            border: 2px solid var(--border-gray);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            transition: all 0.3s;
+        }
+
+        .progress-step.active .step-circle {
+            background: var(--gov-blue);
+            border-color: var(--gov-blue);
+            color: white;
+        }
+
+        .progress-step.completed .step-circle {
+            background: var(--success-green);
+            border-color: var(--success-green);
+            color: white;
+        }
+
+        .step-label {
+            font-size: 0.75rem;
+            text-align: center;
+            color: var(--text-gray);
+        }
+
+        .progress-step.active .step-label {
+            color: var(--gov-blue);
+            font-weight: 600;
+        }
+
+        .form-title {
+            font-size: 1.75rem;
+            color: var(--gov-blue);
+            margin-bottom: 0.5rem;
+        }
+
+        .form-description {
+            color: var(--text-gray);
+            margin-bottom: 2rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--text-dark);
+        }
+
+        .required {
+            color: var(--gov-red);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid var(--border-gray);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.2s;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--gov-blue);
+            box-shadow: 0 0 0 3px rgba(0,61,130,0.1);
+        }
+
+        .form-input.error {
+            border-color: var(--gov-red);
+        }
+
+        .error-message {
+            color: var(--gov-red);
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+            display: none;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        .help-text {
+            color: var(--text-gray);
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+        }
+
+        .form-navigation {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--border-gray);
+        }
+
+        .btn-back {
+            background: transparent;
+            color: var(--text-gray);
+            border: 2px solid var(--border-gray);
+            padding: 0.875rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-back:hover {
+            border-color: var(--gov-blue);
+            color: var(--gov-blue);
+        }
+
+        .btn-next {
+            background: var(--gov-blue);
+            color: white;
+            border: none;
+            padding: 0.875rem 2rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            flex: 1;
+            transition: all 0.2s;
+        }
+
+        .btn-next:hover {
+            background: #002d5c;
+            transform: translateY(-2px);
+        }
+
+        .question-card {
+            background: #f8f9fa;
+            border: 2px solid var(--border-gray);
+            border-radius: 8px;
+            padding: 1.25rem;
+            margin-bottom: 1rem;
+        }
+
+        .question-text {
+            font-weight: 500;
+            margin-bottom: 1rem;
+            color: var(--text-dark);
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .radio-option {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .radio-option input[type="radio"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .radio-option label {
+            cursor: pointer;
+        }
+
+        .two-columns {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        @media (max-width: 768px) {
+            .two-columns {
+                grid-template-columns: 1fr;
+            }
+
+            .form-container {
+                padding: 1.5rem;
+            }
+
+            .step-label {
+                font-size: 0.65rem;
+            }
+
+            .question-card {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Government Header -->
+    <div class="gov-header">
+        <div class="container">
+            <div class="gov-seal">
+                <div class="seal-icon">RD</div>
+                <div class="gov-text">
+                    <strong>Gobierno de la República Dominicana</strong>
+                    <small>Sitio oficial del gobierno | .gob.do</small>
+                </div>
+            </div>
+            <div style="opacity: 0.9;">🔒 Sitio seguro HTTPS</div>
+        </div>
+    </div>
+
+    <!-- Main Header -->
+    <header class="main-header">
+        <div class="header-content">
+            <div class="logo-section">
+                <div class="logo">🇩🇴</div>
+                <div class="site-title">
+                    <h1>Dirección General de Migración</h1>
+                    <p>E-Ticket | Ticket Electrónico</p>
+                </div>
+            </div>
+            <div class="lang-selector">
+                <button class="lang-btn active">Español</button>
+                <button class="lang-btn">English</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container">
+            <div class="form-container">
+                <!-- Progress Bar -->
+                <div class="progress-bar">
+                    <div class="progress-step completed">
+                        <div class="step-circle">✓</div>
+                        <div class="step-label">Personal</div>
+                    </div>
+                    <div class="progress-step completed">
+                        <div class="step-circle">✓</div>
+                        <div class="step-label">Viaje</div>
+                    </div>
+                    <div class="progress-step completed">
+                        <div class="step-circle">✓</div>
+                        <div class="step-label">Aduanas</div>
+                    </div>
+                    <div class="progress-step active">
+                        <div class="step-circle">4</div>
+                        <div class="step-label">Salud</div>
+                    </div>
+                    <div class="progress-step">
+                        <div class="step-circle">5</div>
+                        <div class="step-label">Revisar</div>
+                    </div>
+                </div>
+
+                <!-- Form Title -->
+                <h2 class="form-title">Paso 4: Información de Salud</h2>
+                <p class="form-description">Información de salud y contacto de emergencia</p>
+
+                <!-- Form -->
+                <form id="healthForm">
+                    <!-- Health Questions -->
+                    <div class="question-card">
+                        <div class="question-text">
+                            1. ¿Ha experimentado síntomas de enfermedad en los últimos 14 días? <span class="required">*</span>
+                        </div>
+                        <div class="help-text" style="margin-bottom: 0.75rem;">
+                            (Fiebre, tos, dificultad para respirar, etc.)
+                        </div>
+                        <div class="radio-group">
+                            <div class="radio-option">
+                                <input type="radio" id="symptoms_no" name="symptoms" value="no" required checked>
+                                <label for="symptoms_no">No</label>
+                            </div>
+                            <div class="radio-option">
+                                <input type="radio" id="symptoms_yes" name="symptoms" value="yes" required>
+                                <label for="symptoms_yes">Sí</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="question-card">
+                        <div class="question-text">
+                            2. ¿Ha estado en contacto con personas diagnosticadas con enfermedades contagiosas? <span class="required">*</span>
+                        </div>
+                        <div class="radio-group">
+                            <div class="radio-option">
+                                <input type="radio" id="contact_no" name="contact" value="no" required checked>
+                                <label for="contact_no">No</label>
+                            </div>
+                            <div class="radio-option">
+                                <input type="radio" id="contact_yes" name="contact" value="yes" required>
+                                <label for="contact_yes">Sí</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="question-card">
+                        <div class="question-text">
+                            3. ¿Está actualmente bajo tratamiento médico? <span class="required">*</span>
+                        </div>
+                        <div class="radio-group">
+                            <div class="radio-option">
+                                <input type="radio" id="treatment_no" name="treatment" value="no" required checked>
+                                <label for="treatment_no">No</label>
+                            </div>
+                            <div class="radio-option">
+                                <input type="radio" id="treatment_yes" name="treatment" value="yes" required>
+                                <label for="treatment_yes">Sí</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Emergency Contact Section -->
+                    <h3 style="color: var(--gov-blue); margin: 2rem 0 1rem 0; font-size: 1.25rem;">
+                        Contacto de Emergencia
+                    </h3>
+
+                    <div class="two-columns">
+                        <div class="form-group">
+                            <label class="form-label">
+                                Nombre Completo <span class="required">*</span>
+                            </label>
+                            <input 
+                                type="text" 
+                                class="form-input" 
+                                id="emergencyName"
+                                name="emergencyName"
+                                placeholder="Nombre del contacto"
+                                required
+                            >
+                            <div class="error-message" id="emergencyNameError">Por favor ingrese el nombre</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">
+                                Relación <span class="required">*</span>
+                            </label>
+                            <select class="form-input" id="relationship" name="relationship" required>
+                                <option value="">Seleccione...</option>
+                                <option value="spouse">Esposo/a</option>
+                                <option value="parent">Padre/Madre</option>
+                                <option value="child">Hijo/a</option>
+                                <option value="sibling">Hermano/a</option>
+                                <option value="friend">Amigo/a</option>
+                                <option value="other">Otro</option>
+                            </select>
+                            <div class="error-message" id="relationshipError">Por favor seleccione la relación</div>
+                        </div>
+                    </div>
+
+                    <div class="two-columns">
+                        <div class="form-group">
+                            <label class="form-label">
+                                Teléfono <span class="required">*</span>
+                            </label>
+                            <input 
+                                type="tel" 
+                                class="form-input" 
+                                id="emergencyPhone"
+                                name="emergencyPhone"
+                                placeholder="+1 809 123 4567"
+                                required
+                            >
+                            <div class="error-message" id="emergencyPhoneError">Por favor ingrese el teléfono</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">
+                                Email <span style="color: var(--text-gray); font-weight: normal;">(Opcional)</span>
+                            </label>
+                            <input 
+                                type="email" 
+                                class="form-input" 
+                                id="emergencyEmail"
+                                name="emergencyEmail"
+                                placeholder="correo@ejemplo.com"
+                            >
+                        </div>
+                    </div>
+
+                    <!-- Form Navigation -->
+                    <div class="form-navigation">
+                        <button type="button" class="btn-back" onclick="window.location.href='form-step3.html'">
+                            ← Anterior
+                        </button>
+                        <button type="submit" class="btn-next">
+                            Revisar y Enviar →
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <script src="../js/main.js"></script>
+    <script>
+        // Form validation
+        document.getElementById('healthForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            let isValid = true;
+            
+            // Validate required fields
+            const fields = ['emergencyName', 'relationship', 'emergencyPhone'];
+            
+            fields.forEach(fieldId => {
+                const field = document.getElementById(fieldId);
+                const errorMsg = document.getElementById(fieldId + 'Error');
+                
+                if (!field.value.trim()) {
+                    field.classList.add('error');
+                    if (errorMsg) errorMsg.classList.add('show');
+                    isValid = false;
+                } else {
+                    field.classList.remove('error');
+                    if (errorMsg) errorMsg.classList.remove('show');
+                }
+            });
+            
+            // Check radio buttons
+            const questions = ['symptoms', 'contact', 'treatment'];
+            questions.forEach(question => {
+                const checked = document.querySelector(`input[name="${question}"]:checked`);
+                if (!checked) {
+                    isValid = false;
+                }
+            });
+            
+            if (isValid) {
+                // Save data to localStorage
+                const formData = {
+                    symptoms: document.querySelector('input[name="symptoms"]:checked').value,
+                    contact: document.querySelector('input[name="contact"]:checked').value,
+                    treatment: document.querySelector('input[name="treatment"]:checked').value,
+                    emergencyName: document.getElementById('emergencyName').value,
+                    relationship: document.getElementById('relationship').value,
+                    emergencyPhone: document.getElementById('emergencyPhone').value,
+                    emergencyEmail: document.getElementById('emergencyEmail').value
+                };
+                
+                localStorage.setItem('eticket_step4', JSON.stringify(formData));
+                
+                // Go to step 5
+                window.location.href = 'form-step5.html';
+            } else {
+                const firstError = document.querySelector('.form-input.error');
+                if (firstError) {
+                    firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    firstError.focus();
+                } else {
+                    alert('Por favor responda todas las preguntas antes de continuar');
+                }
+            }
+        });
+        
+        // Clear error on input
+        document.querySelectorAll('.form-input').forEach(input => {
+            input.addEventListener('input', function() {
+                this.classList.remove('error');
+                const errorMsg = document.getElementById(this.id + 'Error');
+                if (errorMsg) errorMsg.classList.remove('show');
+            });
+        });
+        
+        // Load saved data if exists
+        window.addEventListener('load', function() {
+            const savedData = localStorage.getItem('eticket_step4');
+            if (savedData) {
+                const data = JSON.parse(savedData);
+                Object.keys(data).forEach(key => {
+                    if (key === 'symptoms' || key === 'contact' || key === 'treatment') {
+                        const radio = document.querySelector(`input[name="${key}"][value="${data[key]}"]`);
+                        if (radio) radio.checked = true;
+                    } else {
+                        const field = document.getElementById(key);
+                        if (field && data[key]) {
+                            field.value = data[key];
+                        }
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>

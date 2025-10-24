@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Paso 5 | E-Ticket</title>
+    <link rel="stylesheet" href="../css/styles.css">
+    <style>
+        .form-container { max-width: 800px; margin: 2rem auto; background: white; border-radius: 12px; padding: 2rem; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+        .progress-bar { display: flex; justify-content: space-between; margin-bottom: 3rem; position: relative; }
+        .progress-bar::before { content: ''; position: absolute; top: 20px; left: 0; right: 0; height: 2px; background: #28a745; z-index: 0; }
+        .progress-step { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; position: relative; z-index: 1; flex: 1; }
+        .step-circle { width: 40px; height: 40px; border-radius: 50%; background: #28a745; border: 2px solid #28a745; display: flex; align-items: center; justify-content: center; font-weight: 700; color: white; }
+        .step-label { font-size: 0.75rem; text-align: center; color: #28a745; font-weight: 600; }
+        .review-section { background: #f8f9fa; border: 2px solid #ddd; border-radius: 8px; padding: 1.5rem; margin-bottom: 1.5rem; }
+        .review-section h3 { color: #003d82; font-size: 1.1rem; margin-bottom: 1rem; }
+        .review-item { display: flex; justify-content: space-between; padding: 0.75rem 0; border-bottom: 1px solid #ddd; }
+        .review-item:last-child { border-bottom: none; }
+        .btn-submit { background: #28a745; color: white; border: none; padding: 1rem 2rem; border-radius: 8px; font-weight: 600; cursor: pointer; flex: 1; font-size: 1.1rem; }
+        .btn-back { background: transparent; color: #999; border: 2px solid #ddd; padding: 1rem 1.5rem; border-radius: 8px; font-weight: 600; cursor: pointer; }
+        .success-card { background: linear-gradient(135deg, #28a745 0%, #20c997 100%); color: white; border-radius: 12px; padding: 2rem; text-align: center; margin: 2rem 0; display: none; }
+        .success-card.show { display: block; }
+        .qr-container { background: white; padding: 2rem; border-radius: 12px; text-align: center; margin: 2rem 0; display: none; }
+        .qr-container.show { display: block; }
+        .qr-code { width: 250px; height: 250px; margin: 0 auto 1rem; border: 4px solid #003d82; border-radius: 8px; padding: 1rem; }
+        .qr-code img { max-width: 100%; height: auto; }
+        .btn-download { background: #003d82; color: white; border: none; padding: 0.75rem 1.5rem; border-radius: 8px; font-weight: 600; cursor: pointer; margin: 0.5rem; }
+    </style>
+</head>
+<body>
+    <div class="gov-header">
+        <div class="container">
+            <div class="gov-seal">
+                <div class="seal-icon">RD</div>
+                <div class="gov-text">
+                    <strong>Gobierno de la República Dominicana</strong>
+                    <small>Sitio oficial del gobierno</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <header class="main-header">
+        <div class="header-content">
+            <div class="logo-section">
+                <div class="logo">🇩🇴</div>
+                <div class="site-title">
+                    <h1>Dirección General de Migración</h1>
+                    <p>E-Ticket</p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <div class="container">
+            <div class="form-container">
+                <div class="progress-bar">
+                    <div class="progress-step"><div class="step-circle">✓</div><div class="step-label">Personal</div></div>
+                    <div class="progress-step"><div class="step-circle">✓</div><div class="step-label">Viaje</div></div>
+                    <div class="progress-step"><div class="step-circle">✓</div><div class="step-label">Aduanas</div></div>
+                    <div class="progress-step"><div class="step-circle">✓</div><div class="step-label">Salud</div></div>
+                    <div class="progress-step"><div class="step-circle">✓</div><div class="step-label">Revisar</div></div>
+                </div>
+
+                <div id="reviewContent">
+                    <h2>Paso 5: Revise Su Información</h2>
+                    <div class="review-section">
+                        <h3>📋 Información Personal</h3>
+                        <div id="personalReview"></div>
+                    </div>
+                    <div class="review-section">
+                        <h3>✈️ Información de Viaje</h3>
+                        <div id="travelReview"></div>
+                    </div>
+                    <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                        <button class="btn-back" onclick="location.href='form-step4.html'">← Anterior</button>
+                        <button class="btn-submit" onclick="submitForm()">✓ Confirmar y Generar E-Ticket</button>
+                    </div>
+                </div>
+
+                <div class="success-card" id="successCard">
+                    <div style="font-size: 4rem;">✅</div>
+                    <h2>¡E-Ticket Generado Exitosamente!</h2>
+                </div>
+
+                <div class="qr-container" id="qrContainer">
+                    <h3>Su Código QR E-Ticket</h3>
+                    <div class="qr-code" id="qrCode"></div>
+                    <div id="ticketNumber" style="font-size: 1.25rem; font-weight: 700; color: #003d82; margin: 1rem 0;"></div>
+                    <button class="btn-download" onclick="downloadQR()">📥 Descargar QR</button>
+                    <button class="btn-download" onclick="location.href='../index.html'">🏠 Volver al Inicio</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="../js/main.js"></script>
+    <script>
+    window.addEventListener('load', function() {
+        var s1 = JSON.parse(localStorage.getItem('eticket_step1') || '{}');
+        var s2 = JSON.parse(localStorage.getItem('eticket_step2') || '{}');
+        if (s1.firstName) {
+            document.getElementById('personalReview').innerHTML = '<div class="review-item"><span>Nombre:</span><span>' + s1.firstName + ' ' + s1.lastName + '</span></div><div class="review-item"><span>Pasaporte:</span><span>' + s1.passportNumber + '</span></div>';
+        }
+        if (s2.flightNumber) {
+            document.getElementById('travelReview').innerHTML = '<div class="review-item"><span>Vuelo:</span><span>' + s2.flightNumber + '</span></div><div class="review-item"><span>Fecha:</span><span>' + s2.arrivalDate + '</span></div>';
+        }
+    });
+
+    function submitForm() {
+        document.getElementById('reviewContent').style.display = 'none';
+        document.getElementById('successCard').classList.add('show');
+        document.getElementById('qrContainer').classList.add('show');
+        
+        var ticket = 'RD-2025-' + Math.random().toString(36).substr(2, 6).toUpperCase();
+        document.getElementById('ticketNumber').textContent = 'TICKET: ' + ticket;
+        
+        var s1 = JSON.parse(localStorage.getItem('eticket_step1') || '{}');
+        var s2 = JSON.parse(localStorage.getItem('eticket_step2') || '{}');
+        var data = 'E-TICKET-RD-' + ticket + '-' + (s1.firstName || '') + '-' + (s1.passportNumber || '') + '-' + (s2.flightNumber || '');
+        
+        // Use api.qrserver.com to generate the QR image
+        var url = 'https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=' + encodeURIComponent(data);
+        
+        console.log('QR URL:', url);
+        document.getElementById('qrCode').innerHTML = '<img src="' + url + '" alt="QR" onerror="this.onerror=null; this.src=\'https://via.placeholder.com/220?text=QR+Error\'">';
+        
+        window.currentQR = url;
+        window.currentTicket = ticket;
+        window.scrollTo({top: 0, behavior: 'smooth'});
+    }
+
+    function downloadQR() {
+        if (window.currentQR) {
+            var a = document.createElement('a');
+            a.href = window.currentQR;
+            a.download = 'eticket-' + window.currentTicket + '.png';
+            a.click();
+        }
+    }
+    </script>
+</body>
+</html>

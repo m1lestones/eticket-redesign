@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Paso 2: Información de Viaje | E-Ticket</title>
+    <link rel="stylesheet" href="../css/styles.css">
+    <style>
+        /* Form-specific styles */
+        .form-container {
+            max-width: 800px;
+            margin: 2rem auto;
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .progress-bar {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 3rem;
+            position: relative;
+        }
+
+        .progress-bar::before {
+            content: '';
+            position: absolute;
+            top: 20px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--border-gray);
+            z-index: 0;
+        }
+
+        .progress-step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            position: relative;
+            z-index: 1;
+            flex: 1;
+        }
+
+        .step-circle {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: white;
+            border: 2px solid var(--border-gray);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            transition: all 0.3s;
+        }
+
+        .progress-step.active .step-circle {
+            background: var(--gov-blue);
+            border-color: var(--gov-blue);
+            color: white;
+        }
+
+        .progress-step.completed .step-circle {
+            background: var(--success-green);
+            border-color: var(--success-green);
+            color: white;
+        }
+
+        .step-label {
+            font-size: 0.75rem;
+            text-align: center;
+            color: var(--text-gray);
+        }
+
+        .progress-step.active .step-label {
+            color: var(--gov-blue);
+            font-weight: 600;
+        }
+
+        .form-title {
+            font-size: 1.75rem;
+            color: var(--gov-blue);
+            margin-bottom: 0.5rem;
+        }
+
+        .form-description {
+            color: var(--text-gray);
+            margin-bottom: 2rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--text-dark);
+        }
+
+        .required {
+            color: var(--gov-red);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid var(--border-gray);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.2s;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--gov-blue);
+            box-shadow: 0 0 0 3px rgba(0,61,130,0.1);
+        }
+
+        .form-input.error {
+            border-color: var(--gov-red);
+        }
+
+        .error-message {
+            color: var(--gov-red);
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+            display: none;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        .help-text {
+            color: var(--text-gray);
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+        }
+
+        .form-navigation {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--border-gray);
+        }
+
+        .btn-back {
+            background: transparent;
+            color: var(--text-gray);
+            border: 2px solid var(--border-gray);
+            padding: 0.875rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-back:hover {
+            border-color: var(--gov-blue);
+            color: var(--gov-blue);
+        }
+
+        .btn-next {
+            background: var(--gov-blue);
+            color: white;
+            border: none;
+            padding: 0.875rem 2rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            flex: 1;
+            transition: all 0.2s;
+        }
+
+        .btn-next:hover {
+            background: #002d5c;
+            transform: translateY(-2px);
+        }
+
+        .two-columns {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .radio-option {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .radio-option input[type="radio"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        @media (max-width: 768px) {
+            .two-columns {
+                grid-template-columns: 1fr;
+            }
+
+            .form-container {
+                padding: 1.5rem;
+            }
+
+            .step-label {
+                font-size: 0.65rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Government Header -->
+    <div class="gov-header">
+        <div class="container">
+            <div class="gov-seal">
+                <div class="seal-icon">RD</div>
+                <div class="gov-text">
+                    <strong>Gobierno de la República Dominicana</strong>
+                    <small>Sitio oficial del gobierno | .gob.do</small>
+                </div>
+            </div>
+            <div style="opacity: 0.9;">🔒 Sitio seguro HTTPS</div>
+        </div>
+    </div>
+
+    <!-- Main Header -->
+    <header class="main-header">
+        <div class="header-content">
+            <div class="logo-section">
+                <div class="logo">🇩🇴</div>
+                <div class="site-title">
+                    <h1>Dirección General de Migración</h1>
+                    <p>E-Ticket | Ticket Electrónico</p>
+                </div>
+            </div>
+            <div class="lang-selector">
+                <button class="lang-btn active">Español</button>
+                <button class="lang-btn">English</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container">
+            <div class="form-container">
+                <!-- Progress Bar -->
+                <div class="progress-bar">
+                    <div class="progress-step completed">
+                        <div class="step-circle">✓</div>
+                        <div class="step-label">Personal</div>
+                    </div>
+                    <div class="progress-step active">
+                        <div class="step-circle">2</div>
+                        <div class="step-label">Viaje</div>
+                    </div>
+                    <div class="progress-step">
+                        <div class="step-circle">3</div>
+                        <div class="step-label">Aduanas</div>
+                    </div>
+                    <div class="progress-step">
+                        <div class="step-circle">4</div>
+                        <div class="step-label">Salud</div>
+                    </div>
+                    <div class="progress-step">
+                        <div class="step-circle">5</div>
+                        <div class="step-label">Revisar</div>
+                    </div>
+                </div>
+
+                <!-- Form Title -->
+                <h2 class="form-title">Paso 2: Información de Viaje</h2>
+                <p class="form-description">Proporcione los detalles de su viaje a República Dominicana</p>
+
+                <!-- Form -->
+                <form id="travelInfoForm">
+                    <!-- Travel Type -->
+                    <div class="form-group">
+                        <label class="form-label">
+                            Tipo de Viaje <span class="required">*</span>
+                        </label>
+                        <div class="radio-group">
+                            <div class="radio-option">
+                                <input type="radio" id="arrival" name="travelType" value="arrival" required checked>
+                                <label for="arrival">Entrada (Llegada)</label>
+                            </div>
+                            <div class="radio-option">
+                                <input type="radio" id="departure" name="travelType" value="departure" required>
+                                <label for="departure">Salida (Partida)</label>
+                            </div>
+                        </div>
+                        <div class="error-message" id="travelTypeError">Por favor seleccione el tipo de viaje</div>
+                    </div>
+
+                    <!-- Flight Number and Airline -->
+                    <div class="two-columns">
+                        <div class="form-group">
+                            <label class="form-label">
+                                Aerolínea <span class="required">*</span>
+                            </label>
+                            <select class="form-input" id="airline" name="airline" required>
+                                <option value="">Seleccione aerolínea...</option>
+                                <option value="AA">American Airlines</option>
+                                <option value="DL">Delta Airlines</option>
+                                <option value="UA">United Airlines</option>
+                                <option value="JB">JetBlue</option>
+                                <option value="B6">Spirit Airlines</option>
+                                <option value="AC">Air Canada</option>
+                                <option value="IB">Iberia</option>
+                                <option value="AF">Air France</option>
+                                <option value="LH">Lufthansa</option>
+                                <option value="CM">Copa Airlines</option>
+                                <option value="AV">Avianca</option>
+                                <option value="other">Otra</option>
+                            </select>
+                            <div class="error-message" id="airlineError">Por favor seleccione su aerolínea</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">
+                                Número de Vuelo <span class="required">*</span>
+                            </label>
+                            <input 
+                                type="text" 
+                                class="form-input" 
+                                id="flightNumber"
+                                name="flightNumber"
+                                placeholder="Ej: AA1234"
+                                required
+                            >
+                            <div class="error-message" id="flightNumberError">Por favor ingrese el número de vuelo</div>
+                        </div>
+                    </div>
+
+                    <!-- Arrival Date and Airport -->
+                    <div class="two-columns">
+                        <div class="form-group">
+                            <label class="form-label">
+                                Fecha de Llegada <span class="required">*</span>
+                            </label>
+                            <input 
+                                type="date" 
+                                class="form-input" 
+                                id="arrivalDate"
+                                name="arrivalDate"
+                                required
+                            >
+                            <div class="error-message" id="arrivalDateError">Por favor seleccione la fecha de llegada</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">
+                                Aeropuerto de Llegada <span class="required">*</span>
+                            </label>
+                            <select class="form-input" id="airport" name="airport" required>
+                                <option value="">Seleccione aeropuerto...</option>
+                                <option value="SDQ">Santo Domingo (SDQ) - Las Américas</option>
+                                <option value="PUJ">Punta Cana (PUJ)</option>
+                                <option value="STI">Santiago (STI) - Cibao</option>
+                                <option value="POP">Puerto Plata (POP) - Gregorio Luperón</option>
+                                <option value="LRM">La Romana (LRM)</option>
+                                <option value="AZS">Samaná (AZS) - El Catey</option>
+                            </select>
+                            <div class="error-message" id="airportError">Por favor seleccione el aeropuerto</div>
+                        </div>
+                    </div>
+
+                    <!-- Purpose of Visit -->
+                    <div class="form-group">
+                        <label class="form-label">
+                            Motivo de Viaje <span class="required">*</span>
+                        </label>
+                        <select class="form-input" id="purpose" name="purpose" required>
+                            <option value="">Seleccione motivo...</option>
+                            <option value="tourism">Turismo</option>
+                            <option value="business">Negocios</option>
+                            <option value="family">Visita Familiar</option>
+                            <option value="education">Educación</option>
+                            <option value="medical">Médico</option>
+                            <option value="other">Otro</option>
+                        </select>
+                        <div class="error-message" id="purposeError">Por favor seleccione el motivo de viaje</div>
+                    </div>
+
+                    <!-- Address in Dominican Republic -->
+                    <div class="form-group">
+                        <label class="form-label">
+                            Dirección en República Dominicana <span class="required">*</span>
+                        </label>
+                        <input 
+                            type="text" 
+                            class="form-input" 
+                            id="address"
+                            name="address"
+                            placeholder="Hotel, dirección, o lugar donde se hospedará"
+                            required
+                        >
+                        <div class="help-text">Ingrese el nombre del hotel o la dirección donde se hospedará</div>
+                        <div class="error-message" id="addressError">Por favor ingrese la dirección</div>
+                    </div>
+
+                    <!-- City/Province -->
+                    <div class="form-group">
+                        <label class="form-label">
+                            Ciudad/Provincia <span class="required">*</span>
+                        </label>
+                        <select class="form-input" id="city" name="city" required>
+                            <option value="">Seleccione ciudad...</option>
+                            <option value="Santo Domingo">Santo Domingo</option>
+                            <option value="Santiago">Santiago</option>
+                            <option value="Punta Cana">Punta Cana</option>
+                            <option value="Puerto Plata">Puerto Plata</option>
+                            <option value="La Romana">La Romana</option>
+                            <option value="Samaná">Samaná</option>
+                            <option value="Bávaro">Bávaro</option>
+                            <option value="Cabarete">Cabarete</option>
+                            <option value="Sosúa">Sosúa</option>
+                            <option value="other">Otra</option>
+                        </select>
+                        <div class="error-message" id="cityError">Por favor seleccione la ciudad</div>
+                    </div>
+
+                    <!-- Duration of Stay -->
+                    <div class="form-group">
+                        <label class="form-label">
+                            Duración de Estancia <span class="required">*</span>
+                        </label>
+                        <select class="form-input" id="duration" name="duration" required>
+                            <option value="">Seleccione duración...</option>
+                            <option value="1-7">1-7 días</option>
+                            <option value="8-14">8-14 días</option>
+                            <option value="15-30">15-30 días</option>
+                            <option value="31-90">1-3 meses</option>
+                            <option value="90+">Más de 3 meses</option>
+                        </select>
+                        <div class="error-message" id="durationError">Por favor seleccione la duración</div>
+                    </div>
+
+                    <!-- Form Navigation -->
+                    <div class="form-navigation">
+                        <button type="button" class="btn-back" onclick="window.location.href='form-step1.html'">
+                            ← Anterior
+                        </button>
+                        <button type="submit" class="btn-next">
+                            Siguiente: Declaración de Aduanas →
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <script src="../js/main.js"></script>
+    <script>
+        // Form validation
+        document.getElementById('travelInfoForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            let isValid = true;
+            
+            // Validate all required fields
+            const fields = ['airline', 'flightNumber', 'arrivalDate', 'airport', 'purpose', 'address', 'city', 'duration'];
+            
+            fields.forEach(fieldId => {
+                const field = document.getElementById(fieldId);
+                const errorMsg = document.getElementById(fieldId + 'Error');
+                
+                if (!field.value.trim()) {
+                    field.classList.add('error');
+                    if (errorMsg) errorMsg.classList.add('show');
+                    isValid = false;
+                } else {
+                    field.classList.remove('error');
+                    if (errorMsg) errorMsg.classList.remove('show');
+                }
+            });
+            
+            // Validate date is in the future
+            const arrivalDate = document.getElementById('arrivalDate');
+            const selectedDate = new Date(arrivalDate.value);
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            
+            if (arrivalDate.value && selectedDate < today) {
+                arrivalDate.classList.add('error');
+                document.getElementById('arrivalDateError').textContent = 'La fecha debe ser hoy o en el futuro';
+                document.getElementById('arrivalDateError').classList.add('show');
+                isValid = false;
+            }
+            
+            if (isValid) {
+                // Save data to localStorage
+                const formData = {
+                    travelType: document.querySelector('input[name="travelType"]:checked').value,
+                    airline: document.getElementById('airline').value,
+                    flightNumber: document.getElementById('flightNumber').value,
+                    arrivalDate: document.getElementById('arrivalDate').value,
+                    airport: document.getElementById('airport').value,
+                    purpose: document.getElementById('purpose').value,
+                    address: document.getElementById('address').value,
+                    city: document.getElementById('city').value,
+                    duration: document.getElementById('duration').value
+                };
+                
+                localStorage.setItem('eticket_step2', JSON.stringify(formData));
+                
+                // Go to step 3
+                window.location.href = 'form-step3.html';
+            } else {
+                // Scroll to first error
+                const firstError = document.querySelector('.form-input.error');
+                if (firstError) {
+                    firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    firstError.focus();
+                }
+            }
+        });
+        
+        // Clear error on input
+        document.querySelectorAll('.form-input').forEach(input => {
+            input.addEventListener('input', function() {
+                this.classList.remove('error');
+                const errorMsg = document.getElementById(this.id + 'Error');
+                if (errorMsg) errorMsg.classList.remove('show');
+            });
+        });
+        
+        // Load saved data if exists
+        window.addEventListener('load', function() {
+            const savedData = localStorage.getItem('eticket_step2');
+            if (savedData) {
+                const data = JSON.parse(savedData);
+                Object.keys(data).forEach(key => {
+                    const field = document.getElementById(key);
+                    if (field) {
+                        if (field.type === 'radio') {
+                            document.querySelector(`input[name="${key}"][value="${data[key]}"]`).checked = true;
+                        } else {
+                            field.value = data[key];
+                        }
+                    }
+                });
+            }
+        });
+
+        // Set minimum date to today
+        document.getElementById('arrivalDate').min = new Date().toISOString().split('T')[0];
+    </script>
+</body>
+</html>
